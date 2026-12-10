@@ -18,7 +18,9 @@ anything else.
 
 ## Steps
 
-1. **Read the brief.** Take the path from the user, or find it in `docs/intake/` by `recording_id`.
+1. **Read the brief.** Take the path from the user, or find it by `recording_id` in the briefs
+   destination: `docs/intake/`, or the gitignored path the profile's "Where things go" routes
+   briefs to (such as `dev-notes/intake/`).
    Work from its **Candidate issues** section only. Open questions and parking-lot items are
    deliberately not issues — leave them alone.
 
@@ -53,6 +55,10 @@ anything else.
    _Drafted by an agent from a voice note; triaged by a human._
    ```
 
+   A brief at a gitignored destination has no in-repo link, and its path stays out of tracked
+   issues: write the **From:** line as `**From:** a voice-note debrief recorded <YYYY-MM-DD>`,
+   date only, no filename or path.
+
    Every generated issue carries **`needs-triage`** on top of its type label. A machine drafted it;
    a human decides whether it's real.
 
@@ -75,7 +81,8 @@ anything else.
 
 7. **Record what was filed.** Update the brief's frontmatter `issues: [...]` with the numbers created,
    and land that edit on the brief's own branch — or a small follow-up PR if the brief has already
-   merged. The brief is the ledger; an unrecorded issue breaks the idempotency check on a re-run.
+   merged. A local-only brief is simply edited in place; there is no branch to land. The brief is
+   the ledger; an unrecorded issue breaks the idempotency check on a re-run.
 
 8. **Report back** a short table: issue number, title, labels, and anything you deliberately skipped.
 

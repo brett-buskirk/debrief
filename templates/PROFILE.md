@@ -1,5 +1,6 @@
 <!--
-  Intake profile — copy to docs/intake/PROFILE.md in the target repo.
+  Intake profile — copy to docs/intake/PROFILE.md in the target repo, or to
+  dev-notes/intake/PROFILE.md where intake stays local (see "Where things go").
 
   This file teaches `debrief` how to read a voice note about THIS project. Generate a first draft
   with the `debrief-profile` skill (it reads the repo's CLAUDE.md, ROADMAP.md, and README.md), then
@@ -115,7 +116,11 @@ B", "the playbook is idempotent on a second run">
 - **Issues:** labels per the table above, plus `needs-triage` on everything generated. Milestone:
   <the current one, or "none — this repo runs on its ROADMAP">. Tracking: <e.g. Linear (auto-synced
   from GitHub), or "none">.
-- **Briefs:** `docs/intake/YYYY-MM-DD-<slug>.md`, landed by pull request.
+- **Briefs:** `docs/intake/YYYY-MM-DD-<slug>.md`, landed by pull request. <This line is the routing
+  knob: `debrief-intake` writes briefs wherever it points. If committed briefs would expose material
+  this repo deliberately keeps local, point it at a gitignored path instead, e.g.
+  `dev-notes/intake/YYYY-MM-DD-<slug>.md`, kept local, no PR. This profile then lives in that same
+  directory.>
 - **Not yet actionable:** the parking lot in the brief — <or an external notes vault / task ledger>.
 - **Confidential by category:** <what this project treats as confidential, and where it goes instead —
   e.g. "commercial terms live in `dev-notes/` (gitignored) and never enter a tracked file". Name the

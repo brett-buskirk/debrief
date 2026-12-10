@@ -71,6 +71,12 @@ That runs `debrief-profile`, which reads the repo's own `CLAUDE.md`, `README.md`
 labels, and milestones, fills in [`templates/PROFILE.md`](templates/PROFILE.md), and opens a PR
 adding `docs/intake/PROFILE.md`.
 
+In a repo that keeps its working notes out of the tracked tree, intake can live at a gitignored
+path instead (for example `dev-notes/intake/`): the profile's "Where things go" → **Briefs** line
+is the routing knob, the profile sits in that same directory, and briefs written there stay local
+with no PR. `debrief-profile` weighs this during setup; committed briefs are visible to every
+collaborator, which is the wrong default for some client repos.
+
 **Then edit what it drafted before merging.** It leaves a literal `<TODO: …>` wherever the repo's
 docs didn't answer a question, and three sections carry knowledge that isn't written down anywhere
 in the repo:
@@ -93,7 +99,8 @@ Three steps and three separate approvals — nothing compounds from a single "lo
 
 `debrief-intake` fetches the polished transcript, picks **meeting** or **brainstorm** from the
 speaker count, loads the profile alongside your roadmap and open issues, writes the brief to
-`docs/intake/YYYY-MM-DD-<slug>.md`, and opens a PR. It creates no issues.
+`docs/intake/YYYY-MM-DD-<slug>.md`, and opens a PR (a profile that routes briefs to a gitignored
+path gets a local-only brief and no PR). It creates no issues.
 
 **2. Review the brief PR.** Two things want your eye: the `⚠ Sensitive` section, and anything left
 as an open question. Merge when it reads true.

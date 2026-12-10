@@ -7,6 +7,13 @@ All notable changes to debrief are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
+- Intake can live at a gitignored destination. The profile's "Where things go" → **Briefs** line is
+  now the routing knob: by default briefs land in `docs/intake/` by PR, but a repo can point the
+  line at a local-only path such as `dev-notes/intake/`, and the profile then lives there too. A
+  gitignored destination skips the branch-and-PR step, is never force-added, and issues drafted
+  from such a brief cite the recording date with no path. Every sensitive-content rule applies
+  unchanged. Raised by a real run in a client repo whose working notes are local-only by design,
+  where the intake precondition correctly stopped rather than start a client-visible brief ledger.
 - `docs/design/scaffold-handoff.md` — how a brainstorm about a project that does not exist yet should
   reach a repo. Settles it without amending non-negotiable 4 and without asking anything of `huginn`:
   `debrief` hands off to a configured `scaffold_command` rather than creating repositories itself.
