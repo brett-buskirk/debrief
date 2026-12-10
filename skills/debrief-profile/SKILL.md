@@ -1,13 +1,15 @@
 ---
 name: debrief-profile
-description: "Create or refresh a repo's debrief intake profile (docs/intake/PROFILE.md) by reading the project's own docs, labels, and milestones. Use when setting debrief up for a repo, when asked to 'create the intake profile' or 'set up debrief here', or when debrief-intake reports the profile is missing."
+description: "Create or refresh a repo's debrief intake profile (docs/intake/PROFILE.md, or dev-notes/intake/PROFILE.md where intake stays local) by reading the project's own docs, labels, and milestones. Use when setting debrief up for a repo, when asked to 'create the intake profile' or 'set up debrief here', or when debrief-intake reports the profile is missing."
 ---
 
 # debrief — profile
 
-Draft `docs/intake/PROFILE.md` for the repo you're standing in: the file that teaches `debrief` how
-to read a voice note about **this** project. You produce a strong first draft from what the repo
-already documents, then hand it back for the parts only a human knows.
+Draft the intake profile for the repo you're standing in: the file that teaches `debrief` how
+to read a voice note about **this** project. It lives at `docs/intake/PROFILE.md` by default, or at
+`dev-notes/intake/PROFILE.md` in a repo that keeps its intake local (step 4 decides which). You
+produce a strong first draft from what the repo already documents, then hand it back for the parts
+only a human knows.
 
 ## Scope
 
@@ -16,9 +18,10 @@ the point of having one.
 
 ## Steps
 
-1. **Confirm the repo** (`git rev-parse --show-toplevel`) and check whether `docs/intake/PROFILE.md`
-   already exists. If it does, this is a **refresh**: read it first and preserve every hand-written
-   section — especially vocabulary and north stars. Propose changes rather than overwriting.
+1. **Confirm the repo** (`git rev-parse --show-toplevel`) and check whether a profile already exists
+   at `docs/intake/PROFILE.md` or `dev-notes/intake/PROFILE.md`. If one does, this is a **refresh**:
+   read it first and preserve every hand-written section — especially vocabulary and north stars.
+   Propose changes rather than overwriting.
 
 2. **Read what the project already says about itself:**
    - `CLAUDE.md` — the richest source. Non-negotiables, architecture, conventions, gotchas.
@@ -36,7 +39,16 @@ the point of having one.
    Note whether this is one of Brett's own repos (full estate wiring; issues sync to Linear via its
    GitHub integration) or someone else's (local conventions only, no estate wiring).
 
-4. **Fill the template** at `templates/PROFILE.md` — alongside this skill, via symlink; if it isn't
+4. **Decide where intake lives**, and say which you picked and why. Default: `docs/intake/`,
+   committed and landed by PR. Route intake to a gitignored path instead (such as
+   `dev-notes/intake/`) when the repo deliberately keeps its working notes out of the tracked tree
+   (its `CLAUDE.md` or notes directory is itself gitignored), when briefs would routinely carry
+   client-sensitive material, or when the user says to keep intake local. Committed briefs are
+   visible to every collaborator of the repo; in a client's repo, weigh that before defaulting.
+   The choice sets where `PROFILE.md` is written and what its "Where things go" → **Briefs** line
+   says.
+
+5. **Fill the template** at `templates/PROFILE.md` — alongside this skill, via symlink; if it isn't
    readable, resolve with `readlink -f ~/.claude/skills/debrief-profile` and look two levels up.
    Section by section:
    - **Role, Project context** — draft confidently from the docs. Five to eight framing facts, the
@@ -52,21 +64,24 @@ the point of having one.
    - **Vocabulary** — seed it with the project nouns transcription reliably mangles: the repo name,
      tool names, coined terms, anything with unusual spelling. This table is the cheapest accuracy
      win in the file, and it grows every time a brief gets a term wrong.
-   - **Where things go** — labels, milestone, board, and `docs/intake/` for briefs, per step 3.
+   - **Where things go** — labels, milestone, board, and the **Briefs** line per the step 4
+     routing decision.
 
-5. **Mark what you couldn't know.** Anywhere the repo's own docs don't answer the question, leave an
+6. **Mark what you couldn't know.** Anywhere the repo's own docs don't answer the question, leave an
    explicit `<TODO: …>` rather than a plausible invention — a confidently wrong profile is worse than
    an obviously incomplete one, because every future brief inherits the error silently.
 
-6. **Land it by PR:**
+7. **Land it.** A committed profile lands by PR:
    ```bash
    git checkout -b docs/intake-profile
    git branch --show-current          # an aborted checkout leaves you on the default branch
    git add docs/intake/PROFILE.md && git commit && git push -u origin HEAD
    gh pr create --assignee <owner> --label documentation --body "…"
    ```
+   A profile written to a gitignored location has nothing to commit: write the file, skip the
+   branch and PR, and never `git add -f` it.
 
-7. **Hand back with a short list** of exactly which sections need the human's eye — normally
+8. **Hand back with a short list** of exactly which sections need the human's eye — normally
    **Vocabulary**, **Constraints / north stars**, and **Definition of done**, since those carry the
    knowledge that isn't written down anywhere in the repo.
 

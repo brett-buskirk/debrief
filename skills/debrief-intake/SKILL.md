@@ -1,6 +1,6 @@
 ---
 name: debrief-intake
-description: "Turn a Plaud voice recording — a client meeting or a solo brainstorm — into a repo-aware brief committed to the current repo, checked against its roadmap and open issues. Use when asked to debrief a recording, 'process the meeting notes', 'turn this recording into a brief', or when a Plaud recording is named alongside a project."
+description: "Turn a Plaud voice recording — a client meeting or a solo brainstorm — into a repo-aware brief for the current repo, checked against its roadmap and open issues. Use when asked to debrief a recording, 'process the meeting notes', 'turn this recording into a brief', or when a Plaud recording is named alongside a project."
 ---
 
 # debrief — intake
@@ -22,11 +22,17 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
 ## Preconditions
 
 1. Confirm you're inside a git repo (`git rev-parse --show-toplevel`). If not, stop and say so.
-2. Read `docs/intake/PROFILE.md`. **If it's missing, stop and offer `debrief-profile`.** Without it
+2. Read the intake profile: `docs/intake/PROFILE.md`, or `dev-notes/intake/PROFILE.md` in a repo
+   that keeps its intake local. **If neither exists, stop and offer `debrief-profile`.** Without it
    you're guessing at the project's vocabulary, taxonomy, and constraints, and the brief degrades
    into a nicely formatted restatement of the transcript.
-3. Check `docs/intake/` for a brief whose frontmatter `recording_id` already matches. If one exists,
-   say so and ask whether to update it rather than writing a second.
+3. Resolve the **briefs destination** from the profile's "Where things go" → **Briefs** line.
+   The default is `docs/intake/`: committed, landed by PR. A profile may instead route briefs to a
+   gitignored path (such as `dev-notes/intake/`) when committed briefs would expose material the
+   repo deliberately keeps local. Verify with `git check-ignore -q <dir>`; a gitignored destination
+   means **local-only**, which changes step 11 and nothing else.
+4. Check the briefs destination for a brief whose frontmatter `recording_id` already matches. If one
+   exists, say so and ask whether to update it rather than writing a second.
 
 ## Steps
 
@@ -46,7 +52,7 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
    levels up.
 
 3. **Load the project's context.** This is what makes the brief worth more than a transcript:
-   - `docs/intake/PROFILE.md` — role, framing facts, vocabulary, taxonomy, constraints
+   - the intake profile (precondition 2) — role, framing facts, vocabulary, taxonomy, constraints
    - `CLAUDE.md` and `ROADMAP.md` — how the project works, and what's planned
    - `gh issue list --state open --limit 100 --json number,title,labels` — what's already tracked
    - `gh pr list --state merged --limit 20 --json number,title` — what just shipped, so you don't
@@ -100,7 +106,9 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
    is the right shape. Reproducing the terms in order to flag them defeats the flag — the brief is a
    tracked file, and a quote in the sensitive section is just as committed as a quote anywhere else.
    Naming it keeps the omission a visible decision rather than a silent filter, which is the whole
-   point, without the content landing in the repo.
+   point, without the content landing in the repo. A brief routed to a gitignored destination gets
+   the same treatment: it is still a durable file that can be shared, pasted, or committed
+   somewhere later.
 
    Two categories are absolute, not judgment calls: **anything the repo's own docs designate as
    confidential** (follow the profile's "Where things go"), and **anything covered by a positioning
@@ -112,8 +120,9 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
    characterisation of a third party's commercial position out of a tracked file entirely. A private
    repo can be made public later; a quote written today has to survive that.
 
-10. **Write the brief** to `docs/intake/YYYY-MM-DD-<slug>.md`, frontmatter first with `recording_id`
-    populated. The committed briefs are the ledger, and that field is what makes a re-run idempotent.
+10. **Write the brief** to the briefs destination (precondition 3) as `YYYY-MM-DD-<slug>.md`,
+    frontmatter first with `recording_id` populated. The briefs are the ledger, committed or local,
+    and that field is what makes a re-run idempotent.
 
     **Name the file for what's in scope, not for what the recording is called.** A recording titled
     for its commercial half shouldn't put that in a path that lands in git history.
@@ -123,7 +132,9 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
     Inflating twenty minutes of relevant conversation into a full-looking document is a failure, not
     thoroughness.
 
-11. **Land it by PR** — never a direct commit to the default branch:
+11. **Land it**, the way the destination dictates.
+
+    A committed destination lands **by PR** — never a direct commit to the default branch:
     ```bash
     git checkout -b docs/intake-<slug>
     git branch --show-current          # confirm: an aborted checkout leaves you on the default branch
@@ -132,6 +143,10 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
     gh pr create --assignee <owner> --label documentation --body "…"
     ```
     Wire the PR up completely per the repo's conventions — assignee, labels, milestone, board.
+
+    A gitignored destination has nothing to land: the brief stays local to this machine. Skip
+    branching entirely, never `git add -f` it, and say in the hand-back that the brief is
+    local-only, so the file itself is the whole record.
 
 12. **Show the user the brief**, and point at the two things that need their eye: the `⚠ Sensitive`
     section, and anything left as an open question.
@@ -142,6 +157,8 @@ Read `plaud-shared` first if no Plaud tool has been called yet this session.
   its own skill and its own approval gate.
 - **Raw transcripts never enter a repo.** Local scratch only.
 - **Never batch.** One named recording per run.
+- **Respect the routing.** A brief routed to a gitignored destination stays local: never force-add
+  it or copy it into the tracked tree.
 - **Name sensitive content, never quote it.** Flagging a confidence by reproducing it commits it.
 - **Paraphrase third parties.** Quote the note's author; render everyone else in your own words.
 - **Cite, don't assert.** "Already planned" needs an issue number behind it.
